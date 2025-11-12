@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CashMoney Pro</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="//libtl.com/sdk.js" data-zone="10177094" data-sdk="show_10177094"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>CashMoney Pro</h1>
+      <p class="sub">টাস্ক করে আয় করো — এড দেখো, রেফার করো, উইথড্র নাও</p>
+    </header>
+
+    <main class="card">
+      <div class="user-row">
+        <div id="userName">Telegram-এ খুলুন</div>
+        <div id="userCoins">0</div>
+      </div>
+
+      <section class="section">
+        <h3>আজকের টাস্ক</h3>
+        <p>সংক্ষিপ্ত কাজ সম্পন্ন করলে পাবে <strong>100 কয়েন</strong>.</p>
+        <button class="btn" id="taskBtn">✅ টাস্ক সম্পন্ন (100)</button>
+      </section>
+
+      <section class="section">
+        <h3>এড দেখে আয় করো (Monetag)</h3>
+        <p>এড দেখে আনলক করো রিওয়ার্ড (100 কয়েন).</p>
+        <button class="btn secondary" id="watchAdBtn">🎥 দেখুন (100)</button>
+      </section>
+
+      <section class="section">
+        <h3>বিশেষ অফার</h3>
+        <p>Binance Red Packet ক্লেইম করে ইনকাম বাড়াও</p>
+        <a class="link" href="https://app.binance.com/uni-qr/B7MUeX8Z?utm_medium=web_share_copy" target="_blank">Open Binance Red Packet</a>
+      </section>
+
+      <section class="section">
+        <h3>Withdraw</h3>
+        <p>মিনিমাম উইথড্র: $10 (10,000,000 কয়েন)</p>
+        <button class="btn" id="withdrawBtn">উইথড্র রিকোয়েস্ট</button>
+      </section>
+    </main>
+
+    <footer class="footer">Bot: <strong>@Cashmoneyw5c_bot</strong></footer>
+  </div>
+
+<script>
+if (window.Telegram && Telegram.WebApp) Telegram.WebApp.ready();
+const user = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) ? Telegram.WebApp.initDataUnsafe.user : null;
+const userNameEl = document.getElementById('userName');
+const userCoinsEl = document.getElementById('userCoins');
+
+if (user) {
+  userNameEl.innerText = user.first_name + (user.username ? ' (@' + user.username + ')' : '');
+} else {
+  userNameEl.innerText = 'Telegram-এ খুলুন';
+}
+
+function sendToBot(payload) {
+  if (window.Telegram && Telegram.WebApp) {
+    Telegram.WebApp.sendData(JSON.stringify(payload));
+  } else {
+    alert('Telegram WebApp থেকে খুলুন, এভাবে শুধু ডেমো মোড।');
+  }
+}
+
+document.getElementById('taskBtn').addEventListener('click', () => {
+  sendToBot({ action:'task_complete', reward:100, note:'task' });
+  alert('টাস্ক জমা হয়েছে — বট যাচাই করে কয়েন ক্রেডিট করবে।');
+});
+
+document.getElementById('watchAdBtn').addEventListener('click', () => {
+  if (typeof show_10177094 !== 'function') { alert('Ad SDK লোড হয়নি'); return; }
+  show_10177094().then(() => {
+    sendToBot({ action:'ad_watched', reward:100, ad_zone:10177094 });
+    alert('রিওয়ার্ড রিকোয়েস্ট পাঠানো হয়েছে।');
+  }).catch((e) => {
+    console.warn(e);
+    alert('Ad দেখা হয়নি বা সমস্যা হয়েছে।');
+  });
+});
+
+document.getElementById('withdrawBtn').addEventListener('click', () => {
+  const method = prompt('পদ্ধতি লিখুন (bkash/nagad/rocket)');
+  if (!method) return;
+  const account = prompt('অ্যাকাউন্ট নম্বর/মোবাইল নম্বর লিখুন');
+  if (!account) return;
+  const coins = parseInt(prompt('উইথড্র করতে কয়েন লিখুন (min 10000000)'), 10);
+  if (!coins) return;
+  sendToBot({ action:'withdraw_request', method:method, account:account, coins:coins });
+  alert('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে। 2-24 ঘণ্টার মধ্যে প্রসেস হবে।');
+});
+</script>
+</body>
+</html>
